@@ -1,0 +1,122 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Cliente {
+  id           Int       @id @default(autoincrement())
+  tipoPersona  String    @map("tipo_persona")
+  nombre       String?
+  razonSocial  String?   @map("razon_social")
+  dniCuit      String    @map("dni_cuit")
+  telefono     String?
+  email        String?
+  direccion    String?
+  fechaAlta    DateTime  @default(now()) @map("fecha_alta")
+  observaciones String?  @map("observaciones")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  polizas Poliza[]
+
+  @@map("clientes")
+}
+
+model Aseguradora {
+  id              Int       @id @default(autoincrement())
+  nombre          String
+  telefono        String?
+  email           String?
+  contactoComercial String?  @map("contacto_comercial")
+  createdAt       DateTime  @default(now()) @map("created_at")
+  updatedAt       DateTime  @updatedAt @map("updated_at")
+
+  polizas Poliza[]
+
+  @@map("aseguradoras")
+}
+
+model Poliza {
+  id            Int       @id @default(autoincrement())
+  numeroPoliza  String    @map("numero_poliza")
+  idCliente     Int       @map("id_cliente")
+  idAseguradora Int       @map("id_aseguradora")
+  tipoSeguro    String    @map("tipo_seguro")
+  fechaInicio   DateTime  @map("fecha_inicio")
+  fechaFin      DateTime  @map("fecha_fin")
+  sumaAsegurada Float     @map("suma_asegurada")
+  prima         Float
+  estado        String    @default("activa")
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+
+  cliente       Cliente     @relation(fields: [idCliente], references: [id])
+  aseguradora   Aseguradora @relation(fields: [idAseguradora], references: [id])
+  bienes        Bien[]
+  pagos         Pago[]
+  siniestros    Siniestro[]
+
+  @@unique([numeroPoliza])
+  @@map("polizas")
+}
+
+model Bien {
+  id           Int      @id @default(autoincrement())
+  idPoliza     Int      @map("id_poliza")
+  tipoBien     String   @map("tipo_bien")
+  descripcion  String?
+  identificador String  @map("identificador")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  poliza Poliza @relation(fields: [idPoliza], references: [id])
+
+  @@map("bienes")
+}
+
+model Pago {
+  id           Int      @id @default(autoincrement())
+  idPoliza     Int      @map("id_poliza")
+  fechaPago    DateTime @map("fecha_pago")
+  monto        Float
+  medioPago    String   @map("medio_pago")
+  estado       String   @default("pendiente")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  poliza Poliza @relation(fields: [idPoliza], references: [id])
+
+  @@map("pagos")
+}
+
+model Siniestro {
+  id             Int      @id @default(autoincrement())
+  idPoliza       Int      @map("id_poliza")
+  fechaSiniestro DateTime @map("fecha_siniestro")
+  tipo           String
+  descripcion    String?
+  estado         String   @default("en_proceso")
+  montoReclamado Float    @map("monto_reclamado")
+  montoPagado    Float?   @map("monto_pagado")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  poliza Poliza @relation(fields: [idPoliza], references: [id])
+
+  @@map("siniestros")
+}
+
+model Usuario {
+  id        Int      @id @default(autoincrement())
+  nombre    String
+  email     String   @unique
+  rol       String   @default("operador")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("usuarios")
+}
